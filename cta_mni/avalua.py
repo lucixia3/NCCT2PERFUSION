@@ -33,7 +33,7 @@ def carrega_model(d, dev, ck="millor.pt"):
     G = Generador(etiquetes_atles(cfg["mni_dir"]), c_in=(int(cfg.get("n_talls", 3)) + 1) * n, taula_inicial=taula,
                   dropout=float(cfg.get("dropout", 0.0)),
                   canals=tuple(int(c) for c in cfg.get("canals", "32,64,128,256").split(",")),
-                  n_clin=2 if cfg.get("nihss") == "True" else 0,
+                  n_clin=2 * ((cfg.get("nihss") == "True") + bool(cfg.get("colaterals"))),
                   simetria=cfg.get("simetria") == "True",
                   n_aux=len([m for m in cfg.get("aux", "").split(",") if m]),
                   cap_seg=cfg.get("cap_seg") == "True", global3d=cfg.get("global3d") == "True").to(dev)

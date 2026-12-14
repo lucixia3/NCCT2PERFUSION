@@ -113,6 +113,7 @@ def main():
     ap.add_argument("--criteri", default="mae", choices=["mae", "dice"])
     ap.add_argument("--canals", default="32,64,128,256")
     ap.add_argument("--nihss", action="store_true")
+    ap.add_argument("--colaterals", default="", help="ri o rv: grau de colaterals de la CTA com a prompt (FiLM)")
     ap.add_argument("--simetria", action="store_true")
     ap.add_argument("--n_talls", type=int, default=3)
     ap.add_argument("--aux", default="")
@@ -135,10 +136,11 @@ def main():
     llegeix = lambda p: [c for c in p.read_text().split() if c]
     aux = [m for m in a.aux.split(",") if m]
     dtr = TallsMNI(a.mni_dir, a.vasos, llegeix(a.train), augmenta=True, entrada=a.entrada, aug_fort=a.aug_fort,
-                  n_talls=a.n_talls, aux=aux, global3d=a.global3d, pas_talls=a.pas_talls)
+                  n_talls=a.n_talls, aux=aux, global3d=a.global3d, pas_talls=a.pas_talls,
+                  clin="+".join((["nihss"] if a.nihss else []) + ([f"col:{a.colaterals}"] if a.colaterals else [])) or "nihss")
     dtr.parell = a.lambda_z > 0
     dva = TallsMNI(a.mni_dir, a.vasos, llegeix(a.val), entrada=a.entrada, n_talls=a.n_talls, aux=aux, global3d=a.global3d,
-                   pas_talls=a.pas_talls)
+                   pas_talls=a.pas_talls, clin="+".join((["nihss"] if a.nihss else []) + ([f"col:{a.colaterals}"] if a.colaterals else [])) or "nihss")
     g = torch.Generator().manual_seed(a.llavor)
     ltr = DataLoader(dtr, a.batch, shuffle=True, num_workers=a.workers, drop_last=True,
                      generator=g, persistent_workers=a.workers > 0, pin_memory=True)
@@ -147,7 +149,7 @@ def main():
     idx_fig = talls_mostra(dva)
 
     G = Generador(etiquetes_atles(a.mni_dir), c_in=dtr.canals, taula_inicial=taula, dropout=a.dropout,
-                  canals=tuple(int(c) for c in a.canals.split(",")), n_clin=2 if a.nihss else 0,
+                  canals=tuple(int(c) for c in a.canals.split(",")), n_clin=2 * (bool(a.nihss) + bool(a.colaterals)),
                   simetria=a.simetria, n_aux=len(aux),
                   cap_seg=a.cap_seg, global3d=a.global3d).to(dev)
     D = DiscriminadorPatch(c_in=dtr.canals + 2).to(dev)

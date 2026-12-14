@@ -110,7 +110,9 @@ def main():
             for n in configs:
                 G, cfg = carrega_model(a.exp / f"{n}_f{k}", dev, a.ck)
                 ds = TallsMNI(cfg["mni_dir"], VASOS, casos, entrada=cfg["entrada"], n_talls=int(cfg.get("n_talls", 3)),
-                              global3d=cfg.get("global3d") == "True", pas_talls=int(cfg.get("pas_talls", 1)))
+                              global3d=cfg.get("global3d") == "True", pas_talls=int(cfg.get("pas_talls", 1)),
+                              clin="+".join((["nihss"] if cfg.get("nihss") == "True" else []) +
+                                            ([f"col:{cfg['colaterals']}"] if cfg.get("colaterals") else [])) or "nihss")
                 models[n] = (G, ds, cfg.get("cap_seg") == "True")
             dcob = TallsMNI("mni", VASOS, casos, entrada="cap")
             for c in casos:

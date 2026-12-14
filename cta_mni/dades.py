@@ -30,6 +30,17 @@ def nihss(casos):
     return out
 
 
+def colaterals(casos, score="ri", ruta="colaterals.json"):
+    col = json.loads(Path(ruta).read_text(encoding="utf-8"))
+    out = {}
+    for c in casos:
+        if c in col:
+            out[c] = torch.tensor([float(np.clip(np.log(max(col[c][score], 1e-3)), -1, 1)), 0.0])
+        else:
+            out[c] = torch.tensor([0.0, 1.0])
+    return out
+
+
 def vas_a_prompt(vas):
     if not vas:
         return None
@@ -64,7 +75,7 @@ def talls_valids(mni_dir):
 
 
 class TallsMNI(Dataset):
-    def __init__(self, mni_dir, vasos_json, casos, augmenta=False, entrada="ncct", aug_fort=False, n_talls=3, aux=(), global3d=False, pas_talls=1):
+    def __init__(self, mni_dir, vasos_json, casos, augmenta=False, entrada="ncct", aug_fort=False, n_talls=3, aux=(), global3d=False, pas_talls=1, clin="nihss"):
         self.dir = Path(mni_dir)
         self.nt = n_talls
         self.bloc = n_talls + 1
@@ -78,7 +89,9 @@ class TallsMNI(Dataset):
         vasos = json.loads(Path(vasos_json).read_text(encoding="utf-8"))
         self.prompt = {c: vas_a_prompt(vasos.get(c, {}).get("vas")) for c in casos}
         self.casos = [c for c in casos if self.prompt[c] is not None]
-        self.clin = nihss(self.casos)
+        parts = [colaterals(self.casos, p.split(":")[1]) if p.startswith("col") else nihss(self.casos)
+                 for p in clin.split("+")]
+        self.clin = {c: torch.cat([p[c] for p in parts]) for c in self.casos}
         zs = talls_valids(self.dir)
         self.cau = self.dir / "cau"
         self.cau.mkdir(exist_ok=True)
