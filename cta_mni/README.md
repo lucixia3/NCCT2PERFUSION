@@ -27,6 +27,6 @@ Genera el mapa Tmax a partir de la CTA de fase única, condicionado por un promp
 ## Datos que no están en el repo
 
 - **ISLES'24** (train): NCCT, CTA, Tmax y fenotipo (`*_demographic_baseline.xlsx`, de donde sale el NIHSS).
-- **Atlas de territorios** `atlas_territories.nii.gz` (atlas de territorios vasculares en MNI, 10 regiones). Se pasa con `--atles` en el paso 1, que lo copia a `mni/atles_mni.nii.gz` después del paso 1.
-- **Segmentaciones de vasos TA36** (una `.nii.gz` por caso): solo se usan para generar el prompt de oclusión, que ya está calculado en `vas_ocluit_i_territori.json`.
+- **Atlas de territorios** `atlas_territories.nii.gz` (atlas de territorios vasculares en MNI, 10 regiones). Se pasa con `--atles` en el paso 1, que lo guarda como `mni/atles_mni.nii.gz`.
+- **Segmentaciones de vasos TA36** (una `.nii.gz` por caso): las pide el paso 2 (`--vasos_dir`). El prompt de oclusión que sale de ellas ya está calculado en `vas_ocluit_i_territori.json`.
 - **Pesos entrenados**: no se suben (`*.pt` está en `.gitignore`).
