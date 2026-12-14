@@ -17,8 +17,8 @@ Frente a `base`, el Dice baja 0,016 y el MAE en la lesión sube 0,19 s (las dos 
 
 ## Pipeline
 
-1. `registra_mni.py --isles <ISLES24/train> --atles <atlas> --casos tots.txt --out mni`: registra cada caso a MNI y guarda la transformación.
-2. `registra_extra.py` (CTA y máscara de vasos) y `registra_mapes.py` (CBF, CBV, MTT): aplican esa transformación al resto de imágenes.
+1. `registra_mni.py --isles <ISLES24/train> --atles atlas_territories.nii.gz --casos tots.txt --out mni`: registra la NCCT y el Tmax de cada caso a MNI y guarda la transformación.
+2. `registra_extra.py --isles <ISLES24/train> --vasos_dir <seg_TA36> --casos tots.txt --mni_dir mni`: lleva la CTA y la máscara de vasos a MNI. `registra_mapes.py` hace lo mismo con CBF, CBV y MTT, que son opcionales.
 3. `inicialitza_atles.py --mni_dir mni --vasos vas_ocluit_i_territori.json --train cv/fK_train.txt --out cv/taula_fK.npy`: crea la tabla inicial del prior de atlas (ya incluida en `cv/`).
 4. `python colaterals.py`: calcula el grado de colaterales y lo guarda en `colaterals.json` (ya incluido).
 5. `bash cv_lanza.sh cta_nihss_col "--entrada cta --nihss --colaterals ri"`: entrena los 5 folds en paralelo.
@@ -27,3 +27,14 @@ Frente a `base`, el Dice baja 0,016 y el MAE en la lesión sube 0,19 s (las dos 
 - `vas_ocluit_i_territori.json`: el prompt de oclusión de cada caso.
 - `cv/`: los splits de la CV y las tablas del atlas.
 - Las rutas a ISLES'24 están fijas en `dades.py` (`FENOTIP`) y en `avalua_cv.py` (`ISLES`); hay que cambiarlas a las vuestras.
+
+## Requisitos
+
+`pip install -r requirements.txt`. Probado con Python 3.14, torch 2.12 y CUDA 13: unos 4,5 min por época en cada fold, con los 5 folds en paralelo en una sola GPU.
+
+## Datos que no están en el repo
+
+- **ISLES'24** (train): NCCT, CTA, Tmax y fenotipo (`*_demographic_baseline.xlsx`, de donde sale el NIHSS).
+- **Atlas de territorios** `atlas_territories.nii.gz` (atlas de territorios vasculares en MNI, 10 regiones). Se pasa con `--atles` en el paso 1, que lo copia a `mni/atles_mni.nii.gz` después del paso 1.
+- **Segmentaciones de vasos TA36** (una `.nii.gz` por caso): solo se usan para generar el prompt de oclusión, que ya está calculado en `vas_ocluit_i_territori.json`.
+- **Pesos entrenados**: no se suben (`*.pt` está en `.gitignore`).
